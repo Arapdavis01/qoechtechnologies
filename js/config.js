@@ -19,3 +19,12 @@ export const SLOW_NOTICE_MS = 5000;                 // tell the visitor we are s
 export const MIN_FILL_MS = 4000;                    // a human needs more than 4s to fill 4 steps
 export const RESUBMIT_COOLDOWN_MS = 60000;          // one request per minute per browser
 export const COOLDOWN_KEY = 'qoech_last_submit';
+
+// Client follow-up ("Track your request")
+// Same server as the request form. Every lookup needs the reference code AND the e-mail address.
+const API_ROOT = new URL(WIZARD_API).origin + '/api/public';
+export const TRACK_API = API_ROOT + '/track';
+export const TRACK_MESSAGE_API = API_ROOT + '/track/message';
+export const TRACK_TIMEOUT_MS = 60000;              // free hosting can take ~50s to wake
+export const FOLLOW_MIN = 5;                        // same limits as the API
+export const FOLLOW_MAX = 2000;
