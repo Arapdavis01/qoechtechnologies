@@ -69,6 +69,7 @@
   <link rel="stylesheet" href="css/base/22-accessibility.css" />
   <link rel="stylesheet" href="css/components/23-faq.css" />
   <link rel="stylesheet" href="css/components/24-whatsapp-float.css" />
+  <link rel="stylesheet" href="css/components/25-tracker.css" />
   <noscript><link rel="stylesheet" href="css/noscript.css" /></noscript>
   <script type="application/ld+json">
 {
@@ -1268,13 +1269,153 @@
     </div>
   </section>
 
-  <!-- ===================== CONTACT ===================== -->
-  <section class="section" id="contact">
+  <!-- ===================== TRACK YOUR REQUEST ===================== -->
+  <section class="section" id="track">
     <div class="section-watermark" aria-hidden="true">10</div>
     <div class="container">
       <div class="section-head">
         <span class="section-label">
           <span class="label-index">10</span>
+          <i class="fas fa-route"></i>
+          Track
+        </span>
+        <h2 class="section-title">Follow Up on <span class="highlight">Your Request.</span></h2>
+        <p class="section-sub">
+          Already sent us a request? Enter your reference code and the e-mail
+          address you used to see where it stands, and to message our team.
+        </p>
+        <div class="title-divider" aria-hidden="true"></div>
+      </div>
+
+      <div class="track-card">
+
+        <!-- Step 1: look up -->
+        <form id="trackForm" class="track-form" novalidate autocomplete="off">
+          <input type="text" name="website" id="trackHp" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+          <div class="form-group">
+            <label for="trackRef"><i class="fas fa-hashtag"></i> Reference Code</label>
+            <input type="text" id="trackRef" name="reference_code" placeholder="SYS-2026-K7M4QH"
+                   maxlength="24" autocapitalize="characters" autocorrect="off" spellcheck="false"
+                   aria-describedby="trackRefError trackRefHint" required />
+            <small class="track-hint" id="trackRefHint">You received it when you sent your request.</small>
+            <small class="field-error" id="trackRefError"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="trackEmail"><i class="fas fa-envelope"></i> E-mail Address</label>
+            <input type="email" id="trackEmail" name="email" placeholder="john@example.com"
+                   maxlength="254" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false"
+                   aria-describedby="trackEmailError" required />
+            <small class="field-error" id="trackEmailError"></small>
+          </div>
+
+          <div class="form-status" id="trackStatus" role="status" aria-live="polite"></div>
+
+          <button type="submit" class="btn btn-primary track-submit" id="trackSubmit">
+            <i class="fas fa-magnifying-glass"></i>
+            <span>Find My Request</span>
+          </button>
+        </form>
+
+        <!-- Step 2: the request, its progress and the message thread -->
+        <div class="track-result" id="trackResult" hidden>
+          <div class="track-summary">
+            <div class="track-summary-top">
+              <span class="track-ref" id="trackRefChip"></span>
+              <span class="track-badge" id="trackBadge"></span>
+            </div>
+            <h3 class="track-title" id="trackTitle" tabindex="-1"></h3>
+            <p class="track-type" id="trackType"></p>
+            <p class="track-note" id="trackNote"></p>
+            <dl class="track-dates">
+              <div><dt>Submitted</dt><dd id="trackSubmitted"></dd></div>
+              <div><dt>Last update</dt><dd id="trackUpdated"></dd></div>
+            </dl>
+          </div>
+
+          <ol class="track-steps" id="trackSteps" aria-label="Request progress">
+            <li class="track-step"><span class="track-step-dot" aria-hidden="true"></span><span class="track-step-text"><strong>Received</strong><span class="track-sr"></span></span></li>
+            <li class="track-step"><span class="track-step-dot" aria-hidden="true"></span><span class="track-step-text"><strong>Under review</strong><span class="track-sr"></span></span></li>
+            <li class="track-step"><span class="track-step-dot" aria-hidden="true"></span><span class="track-step-text"><strong>Approved</strong><span class="track-sr"></span></span></li>
+            <li class="track-step"><span class="track-step-dot" aria-hidden="true"></span><span class="track-step-text"><strong>In development</strong><span class="track-sr"></span></span></li>
+          </ol>
+
+          <div class="track-project" id="trackProject" hidden>
+            <h4><i class="fas fa-diagram-project"></i> Your project</h4>
+            <dl class="track-dates">
+              <div><dt>Project status</dt><dd id="trackProjectStatus"></dd></div>
+              <div><dt>Last updated</dt><dd id="trackProjectUpdated"></dd></div>
+            </dl>
+            <a class="btn btn-outline track-live" id="trackProjectLink" href="#" target="_blank" rel="noopener noreferrer" hidden>
+              <i class="fas fa-arrow-up-right-from-square"></i><span>Open the live system</span>
+            </a>
+          </div>
+
+          <div class="track-messages">
+            <h4><i class="fas fa-comments"></i> Messages</h4>
+            <div class="track-thread" id="trackThread" role="log" aria-live="polite" aria-label="Messages with Qoech Technologies" tabindex="0"></div>
+            <p class="track-empty" id="trackEmpty">No messages yet. Write to us below and we will reply here.</p>
+          </div>
+
+          <form id="followForm" class="follow-form" novalidate>
+            <input type="text" name="website" id="followHp" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+            <div class="form-group">
+              <label for="followKind"><i class="fas fa-tag"></i> Topic</label>
+              <select id="followKind" name="kind">
+                <option value="question">I have a question</option>
+                <option value="change_request">I want to change something</option>
+                <option value="issue">Something is not working</option>
+                <option value="message">Other</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="followText"><i class="fas fa-pen"></i> Your message</label>
+              <textarea id="followText" name="message" rows="4" maxlength="2000"
+                        placeholder="Write your follow-up here…" aria-describedby="followError followCount"></textarea>
+              <div class="follow-meta">
+                <small class="field-error" id="followError"></small>
+                <small class="follow-count" id="followCount">0 / 2000</small>
+              </div>
+            </div>
+
+            <div class="form-status" id="followStatus" role="status" aria-live="polite"></div>
+
+            <button type="submit" class="btn btn-primary" id="followSend">
+              <i class="fas fa-paper-plane"></i>
+              <span>Send Message</span>
+            </button>
+          </form>
+
+          <p class="track-off" id="followOff" hidden>
+            Messaging is temporarily unavailable. Please use the details in the
+            <a href="#contact">Contact</a> section and quote your reference code.
+          </p>
+
+          <div class="track-actions">
+            <button type="button" class="btn btn-outline" id="trackRefresh">
+              <i class="fas fa-rotate"></i><span>Refresh</span>
+            </button>
+            <button type="button" class="btn btn-outline" id="trackLeave">
+              <i class="fas fa-arrow-left"></i><span>Look Up Another Request</span>
+            </button>
+          </div>
+          <p class="track-live-note" id="trackLive" role="status" aria-live="polite"></p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CONTACT ===================== -->
+  <section class="section" id="contact">
+    <div class="section-watermark" aria-hidden="true">11</div>
+    <div class="container">
+      <div class="section-head">
+        <span class="section-label">
+          <span class="label-index">11</span>
           <i class="fas fa-paper-plane"></i>
           Contact
         </span>
@@ -1556,6 +1697,11 @@
                 </ol>
               </div>
 
+              <a href="#track" class="btn btn-primary success-track" id="successTrack">
+                <i class="fas fa-route"></i>
+                <span>Track This Request</span>
+              </a>
+
               <button type="button" class="btn btn-outline success-reset" id="successReset">
                 <i class="fas fa-rotate-right"></i>
                 <span>Submit Another Request</span>
@@ -1603,6 +1749,7 @@
             <li><a href="#services">Services</a></li>
             <li><a href="#projects">Projects</a></li>
             <li><a href="#faq">FAQ</a></li>
+            <li><a href="#track">Track a Request</a></li>
             <li><a href="#contact">Contact</a></li>
           </ul>
         </div>
@@ -1621,11 +1768,11 @@
         <div class="footer-col">
           <h4>Connect</h4>
           <div class="footer-social">
-            <a href="https://www.instagram.com/qoechtech?gwpx=MTViam9kamVzMnoydA%3D%3D&utm_source=qr" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="https://www.instagram.com/quoechtech?exln=MTViam9kamVzMnoydA%3D%3D&utm_source=qr" target="_blank" rel="noopener" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
             <a href="https://www.facebook.com/share/1DozdZCG9G/?mibextid=wwXIfr" target="_blank" rel="noopener" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
             <a href="https://tiktok.com/@qoechtech" target="_blank" rel="noopener" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
             <a href="https://x.com/qoechtech" target="_blank" rel="noopener" aria-label="X"><i class="fab fa-x-twitter"></i></a>
-           <a href="https://wa.me/254702900005" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp: @qoechtechnologies" title="WhatsApp @qoechtechnologies"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>
+            <a href="https://wa.me/254702900005" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
           </div>
         </div>
       </div>
