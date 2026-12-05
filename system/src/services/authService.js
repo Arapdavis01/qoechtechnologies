@@ -5,7 +5,9 @@
 // Uses utils/storage.js internally — no direct localStorage.
 //
 // Endpoints:
-//   POST /api/auth/login
+//   POST /api/auth/login            (step 1)
+//   POST /api/auth/2fa/verify       (step 2)
+//   POST /api/auth/2fa/setup | /2fa/enable | /password
 //   POST /api/auth/logout
 //   GET  /api/auth/session
 //   POST /api/auth/qr/session
@@ -32,6 +34,20 @@ function devWarn(...args) {
  * Currently the backend returns { email }, so we keep it minimal.
  * If the backend later returns a full user object, this picks it up.
  */
+function persistSession(data) {
+  storage.auth.setToken(data.token);
+  const user = buildUser(data);
+  if (user) storage.auth.setUser(user);
+}
+
+function finishIfSignedIn(data) {
+  if (data?.step === 'done' || (!data?.step && data?.token)) {
+    if (!data.token) throw new Error('Login failed — server did not return a token.');
+    persistSession(data);
+  }
+  return data;
+}
+
 function buildUser(data) {
   if (data?.user) return data.user;   // future-proof
   if (data?.email) return { email: data.email };
@@ -50,26 +66,50 @@ export const authService = {
   // ----------------------------------------------------------
 
   /**
-   * Email/password login.
-   * Persists token + user (minimal) via the storage layer.
+   * Step 1: e-mail / phone / staff ID + password.
+   * Returns the server's answer. What happens next depends on `step`:
+   *   'done'  -> signed in (token stored)
+   *   'totp'  -> ask for the authenticator code (use data.mfa_token)
+   *   'setup' -> this person must set up an authenticator first (use data.setup_token)
    */
-  login: async (email, password) => {
+  login: async (identifier, password) => {
     const data = await api('/api/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ identifier, password }),
     });
+    return finishIfSignedIn(data);
+  },
 
-    if (!data?.token) {
-      throw new Error('Login failed — server did not return a token.');
-    }
+  /** Step 2: 6-digit authenticator code, or a backup code. */
+  verifyTwoFactor: async (mfaToken, code) => {
+    const data = await api('/api/auth/2fa/verify', {
+      method: 'POST',
+      body: JSON.stringify({ mfa_token: mfaToken, code }),
+    });
+    return finishIfSignedIn(data);
+  },
 
-    storage.auth.setToken(data.token);
+  /** Authenticator set-up. Pass setupToken during first sign-in; omit when already signed in. */
+  startTwoFactorSetup: (setupToken) =>
+    api('/api/auth/2fa/setup', { method: 'POST', body: JSON.stringify(setupToken ? { setup_token: setupToken } : {}) }),
 
-    const user = buildUser(data);
-    if (user) {
-      storage.auth.setUser(user);
-    }
+  confirmTwoFactorSetup: async (code, setupToken) => {
+    const data = await api('/api/auth/2fa/enable', {
+      method: 'POST',
+      body: JSON.stringify(setupToken ? { code, setup_token: setupToken } : { code }),
+    });
+    // With a setup token the server also signs the person in.
+    if (data?.token) persistSession(data);
+    return data;
+  },
 
+  /** Change password (signed in). The server returns a fresh token because every other device is signed out. */
+  changePassword: async (currentPassword, newPassword) => {
+    const data = await api('/api/auth/password', {
+      method: 'POST',
+      body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+    });
+    if (data?.token) persistSession(data);
     return data;
   },
 
@@ -129,10 +169,29 @@ export const authService = {
   checkLoginSessionStatus: (sessionToken) =>
     api(`/api/auth/qr/session/${encodeURIComponent(sessionToken)}/status`),
 
-  /** Step 3 — approve from phone (PIN only, no auth) */
-  approveLoginSession: (sessionToken, pin) =>
+  /** Phone (signed in): who is asking? */
+  getLoginSessionInfo: (sessionToken) =>
+    api(`/api/auth/qr/session/${encodeURIComponent(sessionToken)}/info`),
+
+  /** Phone (signed in): approve by typing the 4-digit number shown on the computer */
+  approveLoginSession: (sessionToken, matchCode) =>
     api(`/api/auth/qr/session/${encodeURIComponent(sessionToken)}/approve`, {
       method: 'POST',
-      body: JSON.stringify({ pin }),
+      body: JSON.stringify({ match_code: matchCode }),
     }),
+
+  // ----------------------------------------------------------
+  // Who am I / what may I do  (used to hide pages and buttons)
+  // ----------------------------------------------------------
+  getRole: () => storage.auth.getUser()?.role || null,
+
+  /** can('finance', 'view' | 'create' | 'edit' | 'delete') - the server enforces this too */
+  can: (area, action = 'view') => Boolean(storage.auth.getUser()?.permissions?.[area]?.[action]),
+
+  /** Re-read my profile + permissions from the server and keep them locally. */
+  refreshUser: async () => {
+    const me = await api('/api/auth/session');
+    if (me?.id) storage.auth.setUser({ ...me });
+    return me;
+  },
 };

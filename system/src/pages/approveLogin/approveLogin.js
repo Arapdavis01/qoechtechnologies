@@ -1,248 +1,136 @@
 // ============================================================
-// EAGLEVISION CLOUDBOARD — APPROVE LOGIN PAGE
+// EAGLEVISION CLOUDBOARD — APPROVE A SIGN-IN (phone)
 // ============================================================
-// Reached by scanning the QR code shown on the desktop login
-// page. User enters a 6-digit PIN to approve the login session.
+// Reached by scanning the QR code on the computer's sign-in page.
+// The phone must already be signed in. The person types the
+// 4-digit number shown on the computer to approve it.
 //
 // URL: #approve-login?session=<token>
 // ============================================================
 
-import { authService }  from '../../services/authService.js';
-import { showToast }    from '../../utils/notifications.js';
-import { escapeHtml }   from '../../utils/dom.js';
+import { authService }     from '../../services/authService.js';
+import { escapeHtml }      from '../../utils/dom.js';
 import { registerCleanup } from '../../utils/pageLifecycle.js';
+import { ROUTES }          from '../../config/constants.js';
+
+const PENDING_KEY = 'pending_approve';          // lets the sign-in page send them back here afterwards
+const icon = (n) => `<i class="fas fa-${n}" aria-hidden="true"></i>`;
+
+const remember = (v) => { try { sessionStorage.setItem(PENDING_KEY, v); } catch (_) { /* ignore */ } };
+const forget   = () => { try { sessionStorage.removeItem(PENDING_KEY); } catch (_) { /* ignore */ } };
+
+/** "Chrome on Windows" from a user-agent string (best effort, display only). */
+function describeDevice(ua = '') {
+  const browser = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox'
+    : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'A browser';
+  const os = /Windows/.test(ua) ? 'Windows' : /iPhone|iPad/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android'
+    : /Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'unknown system';
+  return `${browser} on ${os}`;
+}
+
+const shell = (inner) => `<div class="lg-approve"><div class="lg-card">${inner}</div></div>`;
 
 
-// ============================================================
-// PAGE ENTRY
-// ============================================================
 export async function approveLoginPage() {
   const app = document.getElementById('app');
-  app.innerHTML = '';
+  const params = new URLSearchParams(location.hash.split('?')[1] || '');
+  const session = params.get('session') || '';
 
-  // ---------- Extract session token ----------
-  const hashParams = new URLSearchParams(location.hash.split('?')[1] || '');
-  const sessionToken = hashParams.get('session') || '';
-
-  if (!sessionToken) {
-    renderInvalidLink(app);
+  if (!session) {
+    app.innerHTML = shell(`
+      <div class="lg-badge">${icon('triangle-exclamation')}</div>
+      <header class="lg-head lg-head--center"><h2>Invalid link</h2><p>This QR link is incomplete. Scan the code on the computer again.</p></header>
+      <a href="#login" class="lg-btn lg-btn--primary"><span>Go to sign in</span></a>`);
     return;
   }
 
-  renderApprovalUI(app, sessionToken);
-}
+  // Remember the request so we can come back after signing in
+  remember(session);
 
+  // ---------- not signed in on this phone ----------
+  if (!authService.isAuthenticated()) {
+    app.innerHTML = shell(`
+      <div class="lg-badge">${icon('mobile-screen-button')}</div>
+      <header class="lg-head lg-head--center">
+        <h2>Sign in on this phone first</h2>
+        <p>To approve a computer, this phone must already be signed in. Sign in here, and you will come straight back.</p>
+      </header>
+      <a href="#login" class="lg-btn lg-btn--primary"><span>Sign in on this phone</span>${icon('arrow-right')}</a>`);
+    return;
+  }
 
-// ============================================================
-// INVALID LINK
-// ============================================================
-function renderInvalidLink(app) {
-  app.innerHTML = `
-    <div class="approve-login-wrapper">
-      <div class="approve-login-card">
-        <div class="approve-login-header">
-          <i class="fas fa-exclamation-circle"></i>
-          <h1>Invalid Link</h1>
-          <p>No session token was provided. Please scan the QR code again.</p>
-        </div>
-        <a href="#login" class="btn btn-primary btn-block">
-          <i class="fas fa-arrow-left"></i> Go to Login
-        </a>
+  // ---------- signed in: who is asking? ----------
+  app.innerHTML = shell(`<div class="lg-badge">${icon('shield-halved')}</div><p class="lg-muted">Checking the request…</p>`);
+
+  let info;
+  try {
+    info = await authService.getLoginSessionInfo(session);
+  } catch (err) {
+    forget();
+    app.innerHTML = shell(`
+      <div class="lg-badge">${icon('clock')}</div>
+      <header class="lg-head lg-head--center"><h2>This code has expired</h2><p>${escapeHtml(err.message || 'Start again on the computer.')}</p></header>
+      <a href="${ROUTES.DASHBOARD}" class="lg-btn lg-btn--ghost"><span>Open the dashboard</span></a>`);
+    return;
+  }
+
+  const who = authService.getCurrentEmail() || 'your account';
+  app.innerHTML = shell(`
+    <div class="lg-badge">${icon('shield-halved')}</div>
+    <header class="lg-head lg-head--center">
+      <h2>Approve this sign-in?</h2>
+      <p>Someone is signing in as <strong>${escapeHtml(who)}</strong> on another device. Only approve it if it is you.</p>
+    </header>
+    <ul class="lg-approve-facts">
+      <li><span>Device</span><b>${escapeHtml(describeDevice(info.requester_ua))}</b></li>
+      <li><span>Network address</span><b>${escapeHtml(info.requester_ip || 'unknown')}</b></li>
+    </ul>
+    <form id="f-approve" class="lg-form" novalidate>
+      <label class="lg-field">
+        <span class="lg-label">Type the 4-digit number shown on the computer</span>
+        <input id="lg-match" class="lg-code" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="0000" />
+      </label>
+      <p class="lg-error" role="alert"></p>
+      <div class="lg-actions">
+        <button type="button" class="lg-btn lg-btn--ghost" id="lg-deny">Not me</button>
+        <button type="submit" class="lg-btn lg-btn--primary" id="lg-ok">Approve</button>
       </div>
-    </div>
-  `;
-}
+    </form>`);
 
+  const input = document.getElementById('lg-match');
+  const okBtn = document.getElementById('lg-ok');
+  const errEl = app.querySelector('.lg-error');
+  const showError = (m) => { errEl.textContent = m || ''; errEl.classList.toggle('is-on', Boolean(m)); };
+  setTimeout(() => input.focus(), 80);
 
-// ============================================================
-// APPROVAL UI
-// ============================================================
-function renderApprovalUI(app, sessionToken) {
-  app.innerHTML = `
-    <div class="approve-login-wrapper">
-      <div class="approve-login-card">
-        <div class="approve-login-header">
-          <i class="fas fa-shield-alt"></i>
-          <h1>Approve Login?</h1>
-          <p>
-            A new browser is trying to sign in using a QR code.
-            Enter your secret PIN to approve this session.
-          </p>
-        </div>
+  input.addEventListener('input', () => { input.value = input.value.replace(/\D/g, '').slice(0, 4); });
 
-        <div class="pin-input-container">
-          <input
-            type="password"
-            id="approve-pin-input"
-            class="pin-input"
-            maxlength="6"
-            inputmode="numeric"
-            pattern="[0-9]*"
-            placeholder="••••••"
-            autocomplete="one-time-code"
-            aria-label="Six-digit PIN"
-            required
-          />
-          <p class="field-hint" style="text-align:center;margin-top:0.5rem;">
-            Enter the 6-digit PIN from your security settings
-          </p>
-        </div>
+  document.getElementById('lg-deny').addEventListener('click', () => {
+    forget();
+    app.innerHTML = shell(`
+      <div class="lg-badge">${icon('ban')}</div>
+      <header class="lg-head lg-head--center"><h2>Sign-in refused</h2><p>Nothing was approved. If you did not start this, consider changing your password.</p></header>
+      <a href="${ROUTES.DASHBOARD}" class="lg-btn lg-btn--ghost"><span>Open the dashboard</span></a>`);
+  });
 
-        <div class="approve-actions">
-          <button id="approve-login-btn" class="btn btn-primary btn-block" type="button">
-            <i class="fas fa-check"></i> Approve
-          </button>
-          <button id="deny-login-btn" class="btn btn-outline btn-block" type="button">
-            <i class="fas fa-times"></i> Cancel
-          </button>
-        </div>
-      </div>
-    </div>
-  `;
-
-  // ---------- DOM refs ----------
-  const pinInput = document.getElementById('approve-pin-input');
-  const approveBtn = document.getElementById('approve-login-btn');
-  const denyBtn = document.getElementById('deny-login-btn');
-
-  // ---------- Timers to clear on unmount ----------
-  let closeTimer = null;
-  let redirectTimer = null;
-
-  const clearTimers = () => {
-    if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
-    if (redirectTimer) { clearTimeout(redirectTimer); redirectTimer = null; }
-  };
-
-  // ---------- Submit PIN ----------
-  async function submitPin() {
-    const pin = pinInput.value.trim();
-
-    if (!/^\d{6}$/.test(pin)) {
-      showToast('Please enter a valid 6-digit PIN', 'error');
-      pinInput.classList.add('input-shake');
-      setTimeout(() => pinInput.classList.remove('input-shake'), 500);
-      pinInput.focus();
-      return;
-    }
-
-    // Disable + show loading
-    approveBtn.disabled = true;
-    denyBtn.disabled = true;
-    pinInput.disabled = true;
-    approveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Approving...';
-
+  document.getElementById('f-approve').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!/^\d{4}$/.test(input.value)) { showError('Enter the 4 digits shown on the computer.'); return; }
+    showError(''); okBtn.disabled = true; okBtn.textContent = 'Approving…';
     try {
-      await authService.approveLoginSession(sessionToken, pin);
-      showToast('Login approved successfully', 'success');
-      renderSuccess(app);
+      await authService.approveLoginSession(session, input.value);
+      forget();
+      app.innerHTML = shell(`
+        <div class="lg-badge lg-badge--ok">${icon('check')}</div>
+        <header class="lg-head lg-head--center"><h2>Approved</h2><p>The computer will now ask for your authenticator code. You can close this page.</p></header>
+        <a href="${ROUTES.DASHBOARD}" class="lg-btn lg-btn--ghost"><span>Open the dashboard</span></a>`);
     } catch (err) {
-      showToast(err.message || 'Approval failed', 'error');
-
-      // Re-enable and refocus
-      approveBtn.disabled = false;
-      denyBtn.disabled = false;
-      pinInput.disabled = false;
-      approveBtn.innerHTML = '<i class="fas fa-check"></i> Approve';
-      pinInput.value = '';
-      pinInput.classList.add('input-shake');
-      setTimeout(() => pinInput.classList.remove('input-shake'), 500);
-      pinInput.focus();
-    }
-  }
-
-  // ---------- Cancel ----------
-  function cancelApproval() {
-    showToast('Login denied', 'info');
-    // Try to close, fall back to login
-    attemptClose();
-  }
-
-  // ---------- Try close, fall back to redirect ----------
-  function attemptClose() {
-    clearTimers();
-
-    try {
-      window.close();
-    } catch (_) { /* ignore */ }
-
-    // If close was blocked, redirect after a short delay
-    redirectTimer = setTimeout(() => {
-      // Guard — only redirect if we're still on this page
-      if (location.hash.startsWith('#approve-login')) {
-        location.hash = '#login';
-      }
-    }, 800);
-  }
-
-  // ---------- Events ----------
-  approveBtn.addEventListener('click', submitPin);
-  denyBtn.addEventListener('click', cancelApproval);
-
-  pinInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      submitPin();
+      okBtn.disabled = false; okBtn.textContent = 'Approve';
+      showError(err.message || 'Could not approve.');
+      input.value = ''; input.focus();
+      if (/cancel|expired|already/i.test(err.message || '')) { forget(); okBtn.disabled = true; }
     }
   });
 
-  // Auto-focus the PIN field
-  setTimeout(() => pinInput.focus(), 100);
-
-  // ---------- Cleanup ----------
-  registerCleanup(() => {
-    clearTimers();
-  });
-}
-
-
-// ============================================================
-// SUCCESS SCREEN
-// ============================================================
-function renderSuccess(app) {
-  app.innerHTML = `
-    <div class="approve-login-wrapper">
-      <div class="approve-login-card">
-        <div class="approve-login-header">
-          <i class="fas fa-check-circle" style="color:var(--primary);"></i>
-          <h1>Login Approved</h1>
-          <p>
-            The other browser will sign in automatically.
-            You can close this tab now.
-          </p>
-        </div>
-
-        <div class="approve-actions">
-          <button id="close-tab-btn" class="btn btn-primary btn-block" type="button">
-            <i class="fas fa-times"></i> Close This Tab
-          </button>
-          <a href="#dashboard" class="btn btn-outline btn-block">
-            <i class="fas fa-arrow-right"></i> Go to Dashboard
-          </a>
-        </div>
-      </div>
-    </div>
-  `;
-
-  // Attempt to auto-close after a short delay
-  let closeTimer = null;
-  closeTimer = setTimeout(() => {
-    try { window.close(); } catch (_) { /* ignore */ }
-  }, 2500);
-
-  const closeBtn = document.getElementById('close-tab-btn');
-  closeBtn?.addEventListener('click', () => {
-    if (closeTimer) clearTimeout(closeTimer);
-    try { window.close(); } catch (_) { /* ignore */ }
-    // If close was blocked, redirect to login
-    setTimeout(() => {
-      if (location.hash.startsWith('#approve-login')) {
-        location.hash = '#login';
-      }
-    }, 500);
-  });
-
-  registerCleanup(() => {
-    if (closeTimer) clearTimeout(closeTimer);
-  });
+  registerCleanup(() => {});
 }

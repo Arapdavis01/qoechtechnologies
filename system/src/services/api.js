@@ -92,6 +92,14 @@ function extractErrorMessage(data, status) {
 }
 
 
+/** An Error that also carries the HTTP status (so screens can tell 429 from 401). */
+function httpError(message, status) {
+  const err = new Error(message);
+  err.status = status;
+  return err;
+}
+
+
 // ============================================================
 // CORE API
 // ============================================================
@@ -156,7 +164,7 @@ export async function api(endpoint, options = {}) {
       }
       // On login page — let the login flow surface the error
       const data = await response.json().catch(() => null);
-      throw new Error(extractErrorMessage(data, 401));
+      throw httpError(extractErrorMessage(data, 401), 401);
     }
 
     // ----- 204 No Content -----
@@ -167,7 +175,7 @@ export async function api(endpoint, options = {}) {
     // ----- Other non-OK -----
     if (!response.ok) {
       const data = await response.json().catch(() => null);
-      throw new Error(extractErrorMessage(data, response.status));
+      throw httpError(extractErrorMessage(data, response.status), response.status);
     }
 
     // ----- Success -----
