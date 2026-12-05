@@ -100,6 +100,17 @@ export const systemRequestService = {
       body: JSON.stringify({ project_id: projectId }),
     }),
 
+  /** GET /api/system-requests/:id/messages  (also marks client messages as read) */
+  getMessages: (id) =>
+    api(`/api/system-requests/${segment(id)}/messages`),
+
+  /** POST /api/system-requests/:id/messages  { body, kind: 'reply' | 'update' } */
+  postMessage: (id, { body, kind = 'reply' }) =>
+    api(`/api/system-requests/${segment(id)}/messages`, {
+      method: 'POST',
+      body: JSON.stringify({ body, kind }),
+    }),
+
   /** DELETE /api/system-requests/:id */
   deleteRequest: (id) =>
     api(`/api/system-requests/${segment(id)}`, { method: 'DELETE' }),

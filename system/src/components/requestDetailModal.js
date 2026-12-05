@@ -178,6 +178,31 @@ export async function openRequestDetailModal(request, onUpdate) {
         ` : ''}
       </div>
 
+      <!-- MESSAGES -->
+      <div class="request-detail-section" id="msg-section">
+        <h4 class="request-detail-section-title">
+          <i class="fas fa-comments"></i> Messages with client
+          <span class="msg-count" id="msg-count" hidden></span>
+        </h4>
+        <div class="msg-thread" id="msg-thread" aria-live="polite">
+          <p class="msg-empty"><i class="fas fa-spinner fa-spin"></i> Loading messages…</p>
+        </div>
+        <form class="msg-compose" id="msg-form" autocomplete="off">
+          <div class="msg-kind" role="radiogroup" aria-label="Message type">
+            <label><input type="radio" name="msg-kind" value="reply" checked> <span><i class="fas fa-reply"></i> Reply</span></label>
+            <label><input type="radio" name="msg-kind" value="update"> <span><i class="fas fa-bullhorn"></i> Progress update</span></label>
+          </div>
+          <textarea id="msg-body" class="modern-textarea" rows="3" maxlength="4000"
+            placeholder="Write a message the client will see when they track this request…"></textarea>
+          <div class="msg-compose-foot">
+            <span class="msg-chars" id="msg-chars">0 / 4000</span>
+            <button type="submit" id="msg-send" class="btn btn-primary btn-sm" disabled>
+              <i class="fas fa-paper-plane"></i> Send
+            </button>
+          </div>
+        </form>
+      </div>
+
       <!-- ADMIN NOTES -->
       <div class="request-detail-section">
         <h4 class="request-detail-section-title">
@@ -233,6 +258,74 @@ export async function openRequestDetailModal(request, onUpdate) {
 
   const modal = showModal(content, { size: 'lg' });
   const element = modal.element;
+
+  // ==================== MESSAGES ====================
+  const thread = element.querySelector('#msg-thread');
+  const msgForm = element.querySelector('#msg-form');
+  const msgBody = element.querySelector('#msg-body');
+  const msgSend = element.querySelector('#msg-send');
+  const msgChars = element.querySelector('#msg-chars');
+  const msgCount = element.querySelector('#msg-count');
+  let hadUnread = Number(request.unread_messages) > 0;
+
+  const renderThread = (rows) => {
+    msgCount.hidden = !rows.length;
+    msgCount.textContent = rows.length;
+    if (!rows.length) {
+      thread.innerHTML = '<p class="msg-empty">No messages yet. Replies and updates you send appear in the client\'s “Track your request” page.</p>';
+      return;
+    }
+    thread.innerHTML = rows.map((m) => {
+      const team = m.sender === 'team';
+      const tag = team ? (m.kind === 'update' ? 'Progress update' : 'Qoech team') : escapeHtml(request.full_name || 'Client');
+      return `<div class="msg ${team ? 'msg-team' : 'msg-client'}">
+        <div class="msg-meta"><strong>${tag}</strong><span>${formatDate(m.created_at)}</span></div>
+        <div class="msg-text">${escapeHtml(m.body)}</div>
+      </div>`;
+    }).join('');
+    thread.scrollTop = thread.scrollHeight;
+  };
+
+  const loadThread = async () => {
+    try {
+      const res = await systemRequestService.getMessages(request.id);
+      const rows = Array.isArray(res) ? res : (res?.messages || []);
+      renderThread(rows);
+      if (hadUnread) { hadUnread = false; request.unread_messages = 0; if (onUpdate) onUpdate({ silent: true }); }
+    } catch (err) {
+      thread.innerHTML = `<p class="msg-empty msg-error">${escapeHtml(err.message || 'Could not load messages')}</p>`;
+    }
+  };
+
+  msgBody?.addEventListener('input', () => {
+    const n = msgBody.value.length;
+    msgChars.textContent = `${n} / 4000`;
+    msgSend.disabled = !msgBody.value.trim();
+  });
+
+  msgForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const body = msgBody.value.trim();
+    if (!body) return;
+    const kind = element.querySelector('input[name="msg-kind"]:checked')?.value || 'reply';
+    const original = msgSend.innerHTML;
+    msgSend.disabled = true;
+    msgSend.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+    try {
+      await systemRequestService.postMessage(request.id, { body, kind });
+      msgBody.value = '';
+      msgChars.textContent = '0 / 4000';
+      showToast('Message sent to client', 'success');
+      await loadThread();
+    } catch (err) {
+      showToast(err.message || 'Failed to send message', 'error');
+      msgSend.disabled = !msgBody.value.trim();
+    } finally {
+      msgSend.innerHTML = original;
+    }
+  });
+
+  loadThread();
 
   // ==================== SAVE ADMIN NOTES ====================
   element.querySelector('#save-notes-btn')?.addEventListener('click', async () => {

@@ -241,6 +241,18 @@ export async function clientRequestsPage() {
       </div>
     `).join('');
 
+    const msgCard = (Number(stats.unread_messages) > 0) ? `
+      <div class="stat-card stat-alert">
+        <div class="stat-icon" style="background:var(--primary-tint); color:var(--primary);">
+          <i class="fas fa-comment-dots"></i>
+        </div>
+        <div class="stat-info">
+          <h3>Unread Messages</h3>
+          <p>${format.number(stats.unread_messages)}</p>
+        </div>
+      </div>
+    ` : '';
+
     const alertCard = (Number(stats.high_priority) > 0) ? `
       <div class="stat-card stat-alert">
         <div class="stat-icon" style="background:rgba(220,38,38,0.08); color:var(--status-error);">
@@ -253,7 +265,7 @@ export async function clientRequestsPage() {
       </div>
     ` : '';
 
-    return html + alertCard;
+    return html + msgCard + alertCard;
   }
 
   function renderRequests() {
@@ -320,6 +332,7 @@ export async function clientRequestsPage() {
             <span>${format.timeAgo(r.created_at)}</span>
           </span>
           ${budgetPart}
+          ${Number(r.unread_messages) > 0 ? `<span class="request-meta-item msg-unread-chip"><i class="fas fa-comment-dots"></i><span>${Number(r.unread_messages)} new ${Number(r.unread_messages) === 1 ? 'message' : 'messages'}</span></span>` : ''}
         </div>
 
         <div class="request-card-footer">
