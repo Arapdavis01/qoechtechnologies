@@ -103,6 +103,17 @@ export const authService = {
     return data;
   },
 
+  /** Update my name / phone. */
+  updateProfile: async (fields) => {
+    const me = await api('/api/auth/profile', { method: 'PUT', body: JSON.stringify(fields) });
+    if (me?.id) storage.auth.setUser({ ...me });
+    return me;
+  },
+
+  /** New set of backup codes (needs password + a current authenticator code). */
+  regenerateBackupCodes: (password, code) =>
+    api('/api/auth/2fa/backup-codes', { method: 'POST', body: JSON.stringify({ password, code }) }),
+
   /** Change password (signed in). The server returns a fresh token because every other device is signed out. */
   changePassword: async (currentPassword, newPassword) => {
     const data = await api('/api/auth/password', {

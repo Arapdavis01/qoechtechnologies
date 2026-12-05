@@ -28,6 +28,9 @@ import { approveLoginPage }   from './pages/approveLogin/approveLogin.js';
 import { publicStatusPage }   from './pages/public-status/public.js';
 import { monitoringPage }     from './pages/monitoring/monitoring.js';
 import { initCustomSelects }  from './components/customSelect.js';
+import { peoplePage }          from './pages/people/people.js';
+import { profilePage }         from './pages/profile/profile.js';
+import { ROUTE_AREAS }         from './config/permissions.js';
 
 import { authService }        from './services/authService.js';
 import { storage }            from './utils/storage.js';
@@ -55,6 +58,8 @@ const routes = {
   [ROUTES.SERVICE_PLANNER]: { loader: servicePlannerPage, title: 'Service Planner' },
   [ROUTES.SERVICE_RECORD]:  { loader: serviceRecordPage,  title: 'Service Record' },
   [ROUTES.CLIENT_REQUESTS]: { loader: clientRequestsPage, title: 'Client Requests' },
+  [ROUTES.PEOPLE]:          { loader: peoplePage,         title: 'People' },
+  [ROUTES.PROFILE]:         { loader: profilePage,        title: 'My Profile' },
 };
 
 // Public status page — gated by FEATURES.publicStatus
@@ -245,8 +250,30 @@ function enforceIdleTimeout() {
 
 
 // ============================================================
+// "NOT ALLOWED" SCREEN
+// ============================================================
+function renderForbidden() {
+  const app = document.getElementById('app');
+  if (!app) return;
+  app.innerHTML = `
+    <div class="lg-approve" style="position:static;min-height:70vh">
+      <div class="lg-card" style="text-align:center">
+        <div class="lg-badge"><i class="fas fa-lock" aria-hidden="true"></i></div>
+        <header class="lg-head lg-head--center">
+          <h2>Not allowed</h2>
+          <p>Your role does not include this page. If you need it, ask the owner.</p>
+        </header>
+        <a href="${ROUTES.DASHBOARD}" class="lg-btn lg-btn--primary"><span>Back to the dashboard</span></a>
+      </div>
+    </div>`;
+}
+
+
+// ============================================================
 // ROUTER
 // ============================================================
+let profileRefreshed = false;      // re-read my role/permissions once per page load
+
 export async function initRouter() {
   const hash  = getHash();
   const route = routes[hash.base];
@@ -263,6 +290,15 @@ export async function initRouter() {
     return;
   }
 
+  // ---------- 1b. Fresh role + permissions (once per page load) ----------
+  if (authService.isAuthenticated() && !profileRefreshed) {
+    profileRefreshed = true;
+    try { await authService.refreshUser(); } catch (_) { /* a 401 clears the session below */ }
+    if (!authService.isAuthenticated() && !isPublic(hash.base)) { location.hash = ROUTES.LOGIN; return; }
+  }
+  // Used by assets/css/people.css to hide buttons a role may not use
+  document.body.dataset.role = authService.isAuthenticated() ? (authService.getRole() || '') : '';
+
   // ---------- 2. Idle check ----------
   enforceIdleTimeout();
   // If idle just triggered a redirect, stop here
@@ -273,6 +309,17 @@ export async function initRouter() {
     setPageTitle('Not Found');
     setPageBodyClass('');
     renderNotFound();
+    previousBase = hash.base;
+    return;
+  }
+
+  // ---------- 3b. Does this role may open this page? ----------
+  const area = ROUTE_AREAS[hash.base];
+  if (area && authService.isAuthenticated() && !authService.can(area, 'view')) {
+    runCleanups();
+    setPageTitle('Not allowed');
+    setPageBodyClass('');
+    renderForbidden();
     previousBase = hash.base;
     return;
   }

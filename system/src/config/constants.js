@@ -71,6 +71,8 @@ export const ROUTES = {
   CLIENT_REQUESTS:  '#client-requests',
   PUBLIC_STATUS:    '#public-status',
   MONITORING:       '#monitoring',
+  PEOPLE:           '#people',
+  PROFILE:          '#profile',
 };
 
 // Routes accessible without a token

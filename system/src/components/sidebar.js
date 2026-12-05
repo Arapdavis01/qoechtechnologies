@@ -11,6 +11,8 @@
 import { authService }          from '../services/authService.js';
 import { systemRequestService } from '../services/systemRequestService.js';
 import { theme }                from '../utils/theme.js';
+import { escapeHtml } from '../utils/dom.js';
+import { ROLE_LABELS } from '../config/permissions.js';
 import {
   ROUTES,
   APP_COMPANY,
@@ -24,7 +26,11 @@ import {
 
 export function renderSidebar() {
   const showThemeToggle = FEATURES.themeToggle;
-  const showMonitoring  = FEATURES.monitoring;
+  const showMonitoring  = FEATURES.monitoring && authService.can('monitoring');
+  const can = (area) => authService.can(area, 'view');
+  const user = authService.getCurrentUser() || {};
+  const displayName = user.full_name || user.email || 'Account';
+  const initials = displayName.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
 
   return `
     <div class="sidebar">
@@ -44,29 +50,29 @@ export function renderSidebar() {
         <i class="fas fa-tachometer-alt"></i> Dashboard
       </a>
 
-      <a href="${ROUTES.PROJECTS}" class="nav-link" data-page="projects">
+      ${can('projects') ? `<a href="${ROUTES.PROJECTS}" class="nav-link" data-page="projects">
         <i class="fas fa-folder-open"></i> Projects
-      </a>
+      </a>` : ''}
 
-      <a href="${ROUTES.SHOWCASE}" class="nav-link" data-page="showcase">
+      ${can('projects') ? `<a href="${ROUTES.SHOWCASE}" class="nav-link" data-page="showcase">
         <i class="fas fa-images"></i> Project Showcase
-      </a>
+      </a>` : ''}
 
-      <a href="${ROUTES.SERVICE_PLANNER}" class="nav-link" data-page="service-planner">
+      ${can('servicePlans') ? `<a href="${ROUTES.SERVICE_PLANNER}" class="nav-link" data-page="service-planner">
         <i class="fas fa-clipboard-list"></i> Service Planner
-      </a>
+      </a>` : ''}
 
-      <a href="${ROUTES.SERVICE_RECORD}" class="nav-link" data-page="service-record">
+      ${can('servicePlans') ? `<a href="${ROUTES.SERVICE_RECORD}" class="nav-link" data-page="service-record">
         <i class="fas fa-history"></i> Service Record
-      </a>
+      </a>` : ''}
 
-      <a href="${ROUTES.CLIENT_REQUESTS}" class="nav-link" data-page="client-requests">
+      ${can('requests') ? `<a href="${ROUTES.CLIENT_REQUESTS}" class="nav-link" data-page="client-requests">
         <i class="fas fa-inbox"></i>
         <span>Client Requests</span>
         <span class="nav-badge hidden" id="nav-requests-badge">0</span>
-      </a>
+      </a>` : ''}
 
-      <!-- Finance Dropdown -->
+      ${can('finance') ? `<!-- Finance Dropdown -->
       <div class="nav-dropdown">
         <button class="nav-link dropdown-toggle" id="finance-toggle" type="button">
           <span><i class="fas fa-dollar-sign"></i> Finance</span>
@@ -84,15 +90,21 @@ export function renderSidebar() {
             <i class="fas fa-wallet"></i> Expenses
           </a>
         </div>
-      </div>
+      </div>` : ''}
 
-      <a href="${ROUTES.ALERTS}" class="nav-link" data-page="alerts">
+      ${can('alerts') ? `<a href="${ROUTES.ALERTS}" class="nav-link" data-page="alerts">
         <i class="fas fa-exclamation-triangle"></i> Alerts
-      </a>
+      </a>` : ''}
 
       ${showMonitoring ? `
         <a href="${ROUTES.MONITORING}" class="nav-link" data-page="monitoring">
           <i class="fas fa-heartbeat"></i> Monitoring
+        </a>
+      ` : ''}
+
+      ${authService.can('users') ? `
+        <a href="${ROUTES.PEOPLE}" class="nav-link" data-page="people">
+          <i class="fas fa-user-shield"></i> People
         </a>
       ` : ''}
 
@@ -101,6 +113,11 @@ export function renderSidebar() {
           <i class="fas fa-moon"></i> <span>Dark Mode</span>
         </button>
       ` : ''}
+
+      <a href="${ROUTES.PROFILE}" class="sidebar-user" data-page="profile" aria-label="My profile">
+        <span class="pp-avatar" aria-hidden="true">${escapeHtml(initials)}</span>
+        <span class="sidebar-user-text"><b>${escapeHtml(displayName)}</b><span>${escapeHtml(ROLE_LABELS[user.role] || '')}</span></span>
+      </a>
 
       <button id="logout-btn" class="btn logout-btn" type="button">
         <i class="fas fa-sign-out-alt"></i> Logout
@@ -180,7 +197,7 @@ async function loadClientRequestsBadge() {
   if (!badge) return;
 
   // Guard — don't fetch if user isn't authed
-  if (!authService.isAuthenticated()) return;
+  if (!authService.isAuthenticated() || !authService.can('requests')) return;
 
   try {
     const stats = await systemRequestService.getStats();

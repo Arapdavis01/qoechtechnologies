@@ -1,0 +1,146 @@
+/* ============================================================
+   PEOPLE, PROFILE (pp-) and ROLE-BASED HIDING
+   ============================================================ */
+.pp-page { max-width: 1100px; min-width: 0; }
+.pp-page * { min-width: 0; }
+.pp-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.pp-header h2 { font-family: 'Space Grotesk', 'Inter', sans-serif; letter-spacing: -.02em; }
+.pp-sub, .pp-muted { color: var(--text-muted, #8A94A6); font-size: .88rem; }
+.pp-sub { margin-top: .25rem; }
+
+.pp-roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: .75rem; margin-bottom: 1.25rem; }
+.pp-role-card { padding: .85rem 1rem; background: var(--bg-card, #fff); border: 1px solid var(--border-dim, rgba(15,23,42,.08)); border-radius: 14px; }
+.pp-role-card p { margin-top: .5rem; font-size: .8rem; line-height: 1.5; color: var(--text-secondary, #475569); }
+
+.pp-role { display: inline-block; padding: .2rem .65rem; border-radius: 99px; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.pp-role--owner  { background: rgba(166,124,62,.14); color: #8A6A34; }
+.pp-role--admin  { background: rgba(22,163,74,.12); color: #15803D; }
+.pp-role--staff  { background: rgba(2,132,199,.11); color: #0369A1; }
+.pp-role--viewer { background: rgba(100,116,139,.14); color: #475569; }
+
+.pp-toolbar { margin-bottom: .75rem; }
+.pp-toolbar input { width: 100%; max-width: 420px; }
+.pp-card { padding: .35rem; }
+.pp-list { display: grid; }
+.pp-row { display: grid; grid-template-columns: auto minmax(0, 1.4fr) minmax(0, 1.3fr) minmax(0, .8fr) auto; align-items: center; gap: 1rem; padding: .9rem 1rem; border-bottom: 1px solid var(--border-subtle, rgba(15,23,42,.06)); }
+.pp-row:last-child { border-bottom: 0; }
+.pp-row.is-off { opacity: .6; }
+.pp-avatar { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: linear-gradient(135deg, #16A34A, #0B3D2B); color: #fff; font-weight: 700; font-size: .85rem; }
+.pp-who { display: grid; gap: .1rem; min-width: 0; }
+.pp-who strong { font-size: .95rem; }
+.pp-who span { font-size: .82rem; color: var(--text-secondary, #475569); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-who .pp-meta { font-family: 'JetBrains Mono', monospace; font-size: .72rem; color: var(--text-muted, #8A94A6); }
+.pp-you { margin-left: .35rem; padding: .05rem .45rem; border-radius: 99px; background: rgba(22,163,74,.12); color: #15803D; font-size: .66rem; font-weight: 700; }
+.pp-tags { display: flex; flex-wrap: wrap; gap: .35rem; }
+.pp-pill { display: inline-flex; align-items: center; gap: .3rem; padding: .18rem .6rem; border-radius: 99px; font-size: .72rem; font-weight: 600; background: rgba(100,116,139,.12); color: #475569; }
+.pp-pill.is-ok { background: rgba(22,163,74,.12); color: #15803D; }
+.pp-pill.is-warn { background: rgba(234,88,12,.1); color: #C2410C; }
+.pp-pill.is-off { background: rgba(185,28,28,.09); color: #B91C1C; }
+.pp-last { display: grid; gap: .1rem; font-size: .78rem; }
+.pp-last span { color: var(--text-muted, #8A94A6); }
+.pp-error { color: #B91C1C; font-size: .85rem; min-height: 1.1em; }
+
+/* dialogs and forms */
+.pp-modal h3 { margin-bottom: .6rem; }
+.pp-modal > p { margin-bottom: 1rem; font-size: .9rem; line-height: 1.55; color: var(--text-secondary, #475569); }
+.pp-form { display: grid; gap: .9rem; }
+.pp-form label { display: grid; gap: .35rem; font-size: .8rem; font-weight: 600; color: var(--text-secondary, #475569); }
+.pp-form label small { font-weight: 400; color: var(--text-muted, #8A94A6); }
+.pp-form input:not([type=radio]):not([type=checkbox]) { width: 100%; }
+.pp-two { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.pp-actions { display: flex; justify-content: flex-end; gap: .6rem; flex-wrap: wrap; margin-top: .4rem; }
+.pp-roles-pick { display: grid; gap: .5rem; border: 0; padding: 0; margin: 0; }
+.pp-roles-pick legend { margin-bottom: .35rem; font-size: .8rem; font-weight: 600; color: var(--text-secondary, #475569); }
+.pp-choice { display: flex !important; flex-direction: row !important; align-items: flex-start; gap: .65rem; padding: .65rem .8rem; border: 1.5px solid var(--border-dim, rgba(15,23,42,.1)); border-radius: 12px; cursor: pointer; }
+.pp-choice:has(input:checked) { border-color: #16A34A; background: rgba(22,163,74,.05); }
+.pp-choice input { margin-top: .2rem; accent-color: #16A34A; }
+.pp-choice span { display: grid; gap: .1rem; }
+.pp-choice b { font-size: .88rem; color: var(--text-heading, #0F172A); }
+.pp-choice small { font-weight: 400; font-size: .78rem; line-height: 1.4; }
+.pp-switch { display: flex !important; flex-direction: row !important; align-items: center; gap: .6rem; }
+.pp-switch input { accent-color: #16A34A; }
+.pp-danger { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle, rgba(15,23,42,.08)); }
+.pp-danger h4 { margin-bottom: .6rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted, #8A94A6); }
+.pp-danger-grid { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pp-temp { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .8rem 1rem; margin-bottom: 1rem; background: rgba(201,165,92,.12); border: 1px dashed rgba(166,124,62,.55); border-radius: 12px; }
+.pp-temp code { font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; font-weight: 600; letter-spacing: .05em; word-break: break-all; }
+
+/* profile */
+.pp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 1rem; align-items: start; }
+.pp-panel { padding: 1.25rem; }
+.pp-panel h3 { display: flex; align-items: center; gap: .5rem; margin-bottom: 1rem; font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: 1.05rem; }
+.pp-panel h3 i { color: #16A34A; font-size: .95rem; }
+.pp-id { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-bottom: 1rem; }
+.pp-status { margin-bottom: .75rem; padding: .6rem .85rem; border-radius: 10px; font-size: .88rem; font-weight: 600; }
+.pp-status.is-ok { background: rgba(22,163,74,.1); color: #15803D; }
+.pp-status.is-warn { background: rgba(234,88,12,.09); color: #C2410C; }
+.pp-panel .pp-muted { margin: .5rem 0 .85rem; }
+.pp-codes { list-style: none; margin: 0 0 1rem; padding: .9rem; display: grid; grid-template-columns: 1fr 1fr; gap: .4rem .75rem; background: var(--bg-subtle, #F4F6F8); border-radius: 12px; }
+.pp-codes li { font-family: 'JetBrains Mono', monospace; font-size: .9rem; font-weight: 600; text-align: center; }
+.pp-qr { width: 100%; max-width: 13rem; margin: 0 auto 1rem; padding: .4rem; background: #fff; border: 1px solid var(--border-dim, rgba(15,23,42,.1)); border-radius: 14px; }
+.pp-qr svg { display: block; width: 100%; height: auto; }
+.pp-manual { margin-bottom: 1rem; font-size: .82rem; }
+.pp-manual code { display: block; margin-top: .5rem; padding: .5rem .7rem; background: var(--bg-subtle, #F4F6F8); border-radius: 8px; font-family: 'JetBrains Mono', monospace; word-break: break-all; }
+
+@media (max-width: 860px) {
+  .pp-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .pp-tags, .pp-last { grid-column: 2 / -1; }
+}
+@media (max-width: 480px) { .pp-two { grid-template-columns: 1fr; } }
+
+/* ---------- user chip in the sidebar ---------- */
+.sidebar-user { display: flex; align-items: center; gap: .65rem; margin: .75rem .25rem .4rem; padding: .6rem .7rem; border-radius: 12px; background: rgba(22,163,74,.06); border: 1px solid rgba(22,163,74,.16); text-decoration: none; color: inherit; }
+.sidebar-user .pp-avatar { width: 2.1rem; height: 2.1rem; font-size: .72rem; flex: none; }
+.sidebar-user-text { display: grid; min-width: 0; line-height: 1.25; }
+.sidebar-user-text b { font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar-user-text span { font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted, #8A94A6); }
+
+/* ============================================================
+   ROLE-BASED HIDING  (body[data-role] is set by the router)
+   Buttons a role may not use are hidden. The server refuses them
+   too, so this is only about a tidy screen.
+   ============================================================ */
+body[data-role="viewer"] #add-project-btn,
+body[data-role="viewer"] #empty-add-btn,
+body[data-role="viewer"] .edit-project,
+body[data-role="viewer"] .delete-project,
+body[data-role="viewer"] .kanban-edit-btn,
+body[data-role="viewer"] .kanban-delete-btn,
+body[data-role="viewer"] .kanban-approve-btn,
+body[data-role="viewer"] .edit-showcase,
+body[data-role="viewer"] #add-plan-btn,
+body[data-role="viewer"] .edit-plan-btn,
+body[data-role="viewer"] .delete-plan-btn,
+body[data-role="viewer"] .approve-plan-btn,
+body[data-role="viewer"] #approve-request-btn,
+body[data-role="viewer"] #reject-request-btn,
+body[data-role="viewer"] #convert-request-btn,
+body[data-role="viewer"] #delete-request-btn,
+body[data-role="viewer"] #bulk-delete-btn,
+body[data-role="viewer"] #add-update-btn,
+body[data-role="viewer"] .edit-update,
+body[data-role="viewer"] .delete-update,
+body[data-role="viewer"] #save-notes-btn,
+body[data-role="viewer"] .quick-view-action-edit,
+body[data-role="staff"] .delete-project,
+body[data-role="staff"] .kanban-delete-btn,
+body[data-role="staff"] #delete-request-btn { display: none !important; }
+
+/* ---------- inputs and labels (the dialogs have their own global label/input styles; these win) ---------- */
+.pp-page .pp-form label, .pp-modal .pp-form label, .pp-modal .pp-roles-pick legend,
+.pp-page .pp-form label small, .pp-modal .pp-form label small {
+  text-transform: none; letter-spacing: 0; font-family: 'Inter', system-ui, sans-serif; font-size: .8rem;
+}
+.pp-form input:not([type=radio]):not([type=checkbox]), .pp-toolbar input {
+  box-sizing: border-box; width: 100%; height: 2.75rem; padding: 0 .9rem; font: inherit; font-size: .92rem; color: var(--text-primary, #0B1220);
+  background: #fff; border: 1.5px solid var(--border-medium, rgba(15,23,42,.14)); border-radius: 10px; outline: none; transition: border-color .2s, box-shadow .2s;
+}
+.pp-form input:focus, .pp-toolbar input:focus { border-color: #16A34A; box-shadow: 0 0 0 4px rgba(22,163,74,.14); }
+.pp-form input:disabled { background: var(--bg-subtle, #F4F6F8); color: var(--text-muted, #8A94A6); cursor: not-allowed; }
+.pp-modal .pp-choice input[type=radio], .pp-modal .pp-switch input[type=checkbox], .pp-modal .pp-choice input { width: 1.1rem !important; height: 1.1rem !important; flex: none; padding: 0; margin: .15rem 0 0; }
+.pp-modal .pp-choice { text-transform: none; }
+.pp-modal .pp-choice b { text-transform: none; letter-spacing: 0; font-size: .9rem; }
+.pp-modal .pp-choice small { text-transform: none; letter-spacing: 0; font-size: .78rem; color: var(--text-secondary, #475569); }
+.pp-modal .pp-switch { text-transform: none; font-size: .88rem; }
+.pp-panel .pp-form { gap: 1rem; }
+.pp-panel .pp-actions { margin-top: .2rem; }
