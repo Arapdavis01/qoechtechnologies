@@ -7,7 +7,7 @@
    ============================================================ */
 
 // Request-a-system form endpoint
-export const WIZARD_API = 'https://eaglevision-api.onrender.com/api/public/system-requests';
+export const WIZARD_API = 'https://api.qoechtechnologies.co.ke/api/public/system-requests';
 
 // Form behaviour
 export const STORAGE_KEY = 'qoech_wizard_v1';       // draft saved in sessionStorage
