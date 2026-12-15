@@ -210,3 +210,11 @@
 @media (min-width: 560px) and (max-width: 768px) {
   #services .services-grid { grid-template-columns: 1fr 1fr; }
 }
+
+/* ---- hero numbers: four items, two per row on phones ---- */
+@media (max-width: 640px) {
+  .hero-trust { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 1rem; justify-items: start; text-align: left; }
+  .hero-trust .trust-divider { display: none; }
+}
+/* ---- "delivered" slides in the testimonials ---- */
+.testimonial-delivered { color: var(--primary); }
