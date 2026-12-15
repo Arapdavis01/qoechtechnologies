@@ -1,9 +1,9 @@
 /* ============================================================
    01. PRELOADER
    Hides once the page has loaded, but never before the logo
-   animation has had time to play (about 1.6 seconds in total).
+   animation has had time to play (about 1.3 seconds in total).
    ============================================================ */
-const MIN_SHOW_MS = 1700;
+const MIN_SHOW_MS = 1400;
 
 export function initPreloader() {
   window.addEventListener('load', () => {

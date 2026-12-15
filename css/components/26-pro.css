@@ -134,29 +134,27 @@
 }
 
 /* ============================================================
-   PRELOADER — the Q ring draws in, the eagle appears inside it,
+   PRELOADER — the full logo fades in,
    then the name and a thin progress line. No spinner.
    ============================================================ */
 .preloader { transition: opacity .45s ease, visibility .45s ease; background: #fff; }
 .preloader-inner { display: flex; flex-direction: column; align-items: center; padding: 0 1.5rem; }
 .pl-logo { position: relative; width: min(220px, 56vw); aspect-ratio: 529 / 472; }
 .pl-logo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.pl-ring { animation: plRing .7s cubic-bezier(.22,.8,.3,1) both; }
-.pl-eagle { animation: plEagle .6s ease .45s both; filter: drop-shadow(0 8px 18px rgba(22, 163, 74, .22)); }
-.pl-word { margin-top: .5rem; font-family: var(--font-display); font-weight: 700; font-size: clamp(1.6rem, 7vw, 2rem); letter-spacing: .36em; padding-left: .36em; color: var(--text-heading); line-height: 1; animation: plUp .5s ease .8s both; }
-.pl-sub { margin-top: .7rem; display: flex; align-items: center; gap: .75rem; width: min(300px, 80vw); animation: plUp .5s ease .95s both; }
+.pl-eagle { animation: plEagle .7s cubic-bezier(.22,.8,.3,1) both; filter: drop-shadow(0 8px 18px rgba(22, 163, 74, .22)); }
+.pl-word { margin-top: .5rem; font-family: var(--font-display); font-weight: 700; font-size: clamp(1.6rem, 7vw, 2rem); letter-spacing: .36em; padding-left: .36em; color: var(--text-heading); line-height: 1; animation: plUp .5s ease .45s both; }
+.pl-sub { margin-top: .7rem; display: flex; align-items: center; gap: .75rem; width: min(300px, 80vw); animation: plUp .5s ease .6s both; }
 .pl-sub span { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--primary)); }
 .pl-sub span:last-child { background: linear-gradient(270deg, transparent, var(--primary)); }
 .pl-sub em { font-style: normal; font-family: var(--font-mono); font-size: .75rem; font-weight: 600; letter-spacing: .32em; color: var(--primary-dark); white-space: nowrap; }
-.pl-tag { margin-top: .9rem; font-size: .75rem; letter-spacing: .08em; color: var(--text-muted); animation: plUp .5s ease 1.05s both; }
+.pl-tag { margin-top: .9rem; font-size: .75rem; letter-spacing: .08em; color: var(--text-muted); animation: plUp .5s ease .75s both; }
 .preloader-bar { margin-top: 1.5rem; width: min(200px, 56vw); height: 3px; border-radius: 3px; background: var(--border-dim); overflow: hidden; }
 .preloader-bar span { display: block; height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, var(--primary), var(--gold)); animation: preBar 1.3s cubic-bezier(.22,.8,.3,1) forwards; }
-@keyframes plRing { from { opacity: 0; transform: scale(.94) rotate(-12deg); } to { opacity: 1; transform: none; } }
-@keyframes plEagle { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes plEagle { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
 @keyframes plUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes preBar { 0% { width: 0; } 60% { width: 72%; } 100% { width: 94%; } }
 @media (prefers-reduced-motion: reduce) {
-  .pl-ring, .pl-eagle, .pl-word, .pl-sub, .pl-tag, .preloader-bar span { animation: none; }
+  .pl-eagle, .pl-word, .pl-sub, .pl-tag, .preloader-bar span { animation: none; }
   .preloader-bar span { width: 100%; }
 }
 
@@ -224,5 +222,3 @@
   .hero-trust { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 1rem; justify-items: start; text-align: left; }
   .hero-trust .trust-divider { display: none; }
 }
-/* ---- "delivered" slides in the testimonials ---- */
-.testimonial-delivered { color: var(--primary); }
