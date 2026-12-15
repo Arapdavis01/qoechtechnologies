@@ -22,7 +22,7 @@ import { initFooterYear }    from './modules/footer-year.js';
 import { initImageModal }    from './modules/image-modal.js';
 import { initTerminalModal } from './modules/terminal-modal.js';
 import { initScroll }        from './modules/scroll.js';
-import { initEagle }         from './modules/eagle.js';
+import { initStatus }        from './modules/status.js';
 import { initCarousel }      from './modules/carousel.js';
 
 initPreloader();
@@ -42,5 +42,5 @@ initFooterYear();
 initImageModal();
 initTerminalModal();
 initScroll();
-initEagle();
+initStatus();
 initCarousel();

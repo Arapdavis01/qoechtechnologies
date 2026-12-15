@@ -28,3 +28,7 @@ export const TRACK_MESSAGE_API = API_ROOT + '/track/message';
 export const TRACK_TIMEOUT_MS = 60000;              // free hosting can take ~50s to wake
 export const FOLLOW_MIN = 5;                        // same limits as the API
 export const FOLLOW_MAX = 2000;
+
+// Live status ("Are we online?") — read-only, public, shows only the monitors we choose to publish
+export const STATUS_API = API_ROOT + '/status';
+export const STATUS_TIMEOUT_MS = 60000;             // free hosting can take ~50s to wake

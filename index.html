@@ -8,7 +8,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <!-- Fallback Content-Security-Policy for hosts that cannot send headers.
        Keep in sync with the headers in .htaccess / _headers / vercel.json. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https://images.unsplash.com; connect-src 'self' https://api.qoechtechnologies.co.ke; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https://images.unsplash.com; connect-src 'self' https://eaglevision-api.onrender.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
 
   <script src="js/boot.js"></script>
 
@@ -70,6 +70,7 @@
   <link rel="stylesheet" href="css/components/23-faq.css" />
   <link rel="stylesheet" href="css/components/24-whatsapp-float.css" />
   <link rel="stylesheet" href="css/components/25-tracker.css" />
+  <link rel="stylesheet" href="css/components/26-pro.css" />
   <noscript><link rel="stylesheet" href="css/noscript.css" /></noscript>
   <script type="application/ld+json">
 {
@@ -219,22 +220,23 @@
 
     <ul class="nav-links nav-links-desktop">
       <li><a href="#home" class="nav-link active"><i class="fas fa-circle"></i><span>Home</span></a></li>
-      <li><a href="#about" class="nav-link"><i class="fas fa-circle"></i><span>About</span></a></li>
       <li><a href="#services" class="nav-link"><i class="fas fa-circle"></i><span>Services</span></a></li>
-      <li><a href="#solutions" class="nav-link"><i class="fas fa-circle"></i><span>Solutions</span></a></li>
+      <li><a href="#portal" class="nav-link"><i class="fas fa-circle"></i><span>Client Portal</span></a></li>
+      <li><a href="#packages" class="nav-link"><i class="fas fa-circle"></i><span>Packages</span></a></li>
       <li><a href="#projects" class="nav-link"><i class="fas fa-circle"></i><span>Projects</span></a></li>
-      <li><a href="#technologies" class="nav-link"><i class="fas fa-circle"></i><span>Technologies</span></a></li>
+      <li><a href="#status" class="nav-link"><i class="fas fa-circle"></i><span>Status</span></a></li>
       <li><a href="#contact" class="nav-link"><i class="fas fa-circle"></i><span>Contact</span></a></li>
     </ul>
 
-    <div class="nav-status" id="navStatus" aria-hidden="true">
+    <a class="nav-status" id="navStatus" href="#status" data-state="unknown" aria-label="Service status">
       <span class="status-dot"></span>
-      <span class="status-text">Systems Online</span>
-    </div>
+      <span class="status-text">Status</span>
+    </a>
 
+    <a href="/system/portal/login" class="nav-login nav-cta-desktop"><i class="fas fa-lock"></i><span>Client Login</span></a>
     <a href="#contact" class="nav-cta nav-cta-desktop">
       <i class="fas fa-rocket"></i>
-      <span>Start a Project</span>
+      <span>Get a Quote</span>
     </a>
 
     <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false" aria-controls="navMenu">
@@ -248,22 +250,23 @@
   <nav class="nav-menu" id="navMenu" aria-label="Primary navigation">
     <ul class="nav-links">
       <li><a href="#home" class="nav-link active"><i class="fas fa-circle"></i><span>Home</span></a></li>
-      <li><a href="#about" class="nav-link"><i class="fas fa-circle"></i><span>About</span></a></li>
       <li><a href="#services" class="nav-link"><i class="fas fa-circle"></i><span>Services</span></a></li>
-      <li><a href="#solutions" class="nav-link"><i class="fas fa-circle"></i><span>Solutions</span></a></li>
+      <li><a href="#portal" class="nav-link"><i class="fas fa-circle"></i><span>Client Portal</span></a></li>
+      <li><a href="#packages" class="nav-link"><i class="fas fa-circle"></i><span>Packages</span></a></li>
       <li><a href="#projects" class="nav-link"><i class="fas fa-circle"></i><span>Projects</span></a></li>
-      <li><a href="#technologies" class="nav-link"><i class="fas fa-circle"></i><span>Technologies</span></a></li>
+      <li><a href="#status" class="nav-link"><i class="fas fa-circle"></i><span>Status</span></a></li>
       <li><a href="#contact" class="nav-link"><i class="fas fa-circle"></i><span>Contact</span></a></li>
     </ul>
 
-    <div class="nav-status-mobile" aria-hidden="true">
+    <a class="nav-status-mobile" id="navStatusMobile" href="#status" data-state="unknown">
       <span class="status-dot"></span>
-      <span class="status-text">Systems Online</span>
-    </div>
+      <span class="status-text">Status</span>
+    </a>
 
+    <a href="/system/portal/login" class="nav-login nav-login-mobile"><i class="fas fa-lock"></i><span>Client Login</span></a>
     <a href="#contact" class="nav-cta">
       <i class="fas fa-rocket"></i>
-      <span>Start a Project</span>
+      <span>Get a Quote</span>
     </a>
   </nav>
 
@@ -290,7 +293,7 @@
         <div class="hero-badge">
           <i class="fas fa-circle-nodes"></i>
           <span>ICT · SOFTWARE · DIGITAL SOLUTIONS</span>
-          <span class="badge-live" aria-hidden="true"><span class="status-dot"></span>ONLINE</span>
+          
         </div>
 
         <h1 class="hero-title">
@@ -313,11 +316,11 @@
         <div class="hero-actions">
           <a href="#contact" class="btn btn-primary btn-shine">
             <i class="fas fa-rocket"></i>
-            <span>Start a Project</span>
+            <span>Get a Quote</span>
           </a>
-          <a href="#services" class="btn btn-outline">
-            <i class="fas fa-layer-group"></i>
-            <span>Explore Services</span>
+          <a href="/system/portal/login" class="btn btn-outline">
+            <i class="fas fa-lock"></i>
+            <span>Client Login</span>
           </a>
         </div>
 
@@ -368,7 +371,7 @@
           <div class="visual-pulse"></div>
 
           <span class="stage-readout stage-readout-tl">NODE_01</span>
-          <span class="stage-readout stage-readout-tr">v2.6.0</span>
+          <span class="stage-readout stage-readout-tr">QOECH</span>
           <span class="stage-readout stage-readout-bl">SECURE</span>
           <span class="stage-readout stage-readout-br">ACTIVE</span>
         </div>
@@ -381,9 +384,9 @@
     </a>
 
     <div class="hero-ticker" aria-hidden="true">
-      <span class="ticker-item"><i class="fas fa-circle status-dot-sm"></i> ALL SYSTEMS OPERATIONAL</span>
+      <span class="ticker-item"><i class="fas fa-location-dot"></i> BASED IN KENYA</span>
       <span class="ticker-item"><i class="fas fa-shield-halved"></i> SECURE CONNECTION</span>
-      <span class="ticker-item"><i class="fas fa-code-branch"></i> BUILD v2.6.0</span>
+      <span class="ticker-item"><i class="fas fa-satellite-dish"></i> 24/7 MONITORING</span>
       <span class="ticker-item"><i class="fas fa-clock"></i> 24/7 SUPPORT</span>
     </div>
   </section>
@@ -722,6 +725,167 @@
     </div>
   </section>
 
+  <!-- ===================== CLIENT PORTAL ===================== -->
+  <section class="section" id="portal">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-label"><i class="fas fa-user-lock"></i> Client Portal</span>
+        <h2 class="section-title">Your Projects, <span class="highlight">One Secure Login.</span></h2>
+        <p class="section-sub">
+          Every Qoech client gets access to our own system, Qoech Core. See
+          where your project stands, find your invoices and talk to our team
+          without chasing anyone.
+        </p>
+        <div class="title-divider" aria-hidden="true"></div>
+      </div>
+
+      <div class="pro-grid pro-grid-4">
+        <article class="pro-card">
+          <span class="pro-icon"><i class="fas fa-diagram-project"></i></span>
+          <h3>Project progress</h3>
+          <p>Follow each stage of your project and see what is done and what comes next.</p>
+        </article>
+        <article class="pro-card">
+          <span class="pro-icon"><i class="fas fa-file-invoice"></i></span>
+          <h3>Invoices &amp; receipts</h3>
+          <p>View every invoice. Each one carries a QR code anyone can scan to confirm it is genuine.</p>
+        </article>
+        <article class="pro-card">
+          <span class="pro-icon"><i class="fas fa-headset"></i></span>
+          <h3>Support tickets</h3>
+          <p>Report a problem or ask for a change, and follow the answer in one place.</p>
+        </article>
+        <article class="pro-card">
+          <span class="pro-icon"><i class="fas fa-server"></i></span>
+          <h3>Your services</h3>
+          <p>See the hosting and domains we look after for you, and when each one renews.</p>
+        </article>
+      </div>
+
+      <div class="pro-actions">
+        <a href="/system/portal/login" class="btn btn-primary"><i class="fas fa-lock"></i><span>Client Login</span></a>
+        <a href="#track" class="btn btn-outline"><i class="fas fa-route"></i><span>Track a request</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CARE ===================== -->
+  <section class="section section-alt" id="care">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-label"><i class="fas fa-shield-halved"></i> After Launch</span>
+        <h2 class="section-title">We Keep It <span class="highlight">Running.</span></h2>
+        <p class="section-sub">
+          Launching is the start. We watch your system, protect your data and
+          answer when something needs attention.
+        </p>
+        <div class="title-divider" aria-hidden="true"></div>
+      </div>
+
+      <div class="pro-grid pro-grid-3">
+        <article class="pro-card pro-card-row">
+          <span class="pro-icon"><i class="fas fa-heart-pulse"></i></span>
+          <div>
+            <h3>Uptime monitoring</h3>
+            <p>Your website is checked every few minutes. If it stops answering, our team is told straight away, often before you notice.</p>
+          </div>
+        </article>
+        <article class="pro-card pro-card-row">
+          <span class="pro-icon"><i class="fas fa-database"></i></span>
+          <div>
+            <h3>Encrypted backups</h3>
+            <p>Your database is copied every night, locked with encryption and stored away from the server it came from.</p>
+          </div>
+        </article>
+        <article class="pro-card pro-card-row">
+          <span class="pro-icon"><i class="fas fa-bell"></i></span>
+          <div>
+            <h3>Renewal reminders</h3>
+            <p>Domains and hosting expire quietly. We remind you well before they do, so your site never goes offline by surprise.</p>
+          </div>
+        </article>
+        <article class="pro-card pro-card-row">
+          <span class="pro-icon"><i class="fas fa-user-shield"></i></span>
+          <div>
+            <h3>Secure by design</h3>
+            <p>Strong sign-in, role-based access and a record of every important action on your system.</p>
+          </div>
+        </article>
+        <article class="pro-card pro-card-row">
+          <span class="pro-icon"><i class="fas fa-ticket"></i></span>
+          <div>
+            <h3>Tracked support</h3>
+            <p>Every request gets a reference number and a named owner, and you can follow it until it is closed.</p>
+          </div>
+        </article>
+        <article class="pro-card pro-card-row">
+          <span class="pro-icon"><i class="fas fa-file-shield"></i></span>
+          <div>
+            <h3>Clear paperwork</h3>
+            <p>Quotes, invoices and receipts with proper numbers, in Kenya shillings, that you can verify and keep.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PACKAGES ===================== -->
+  <section class="section" id="packages">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-label"><i class="fas fa-box-open"></i> Where to Start</span>
+        <h2 class="section-title">Pick the Right <span class="highlight">Starting Point.</span></h2>
+        <p class="section-sub">
+          Not sure what you need? Choose the closest option. We confirm the
+          scope and send a written quote in Kenya shillings, with the yearly
+          running costs shown on it.
+        </p>
+        <div class="title-divider" aria-hidden="true"></div>
+      </div>
+
+      <div class="pro-grid pro-grid-3">
+        <article class="pro-card pro-plan">
+          <span class="pro-icon"><i class="fas fa-globe"></i></span>
+          <h3>Website</h3>
+          <p>A fast, mobile-friendly website for a business, school, church or organisation.</p>
+          <ul class="pro-list">
+            <li><i class="fas fa-check"></i> Designed for phones first</li>
+            <li><i class="fas fa-check"></i> Your own domain name and hosting</li>
+            <li><i class="fas fa-check"></i> Contact and enquiry forms</li>
+            <li><i class="fas fa-check"></i> Uptime monitoring included</li>
+          </ul>
+          <a href="#contact" class="btn btn-outline"><span>Request a quote</span><i class="fas fa-arrow-right"></i></a>
+        </article>
+        <article class="pro-card pro-plan pro-plan-featured">
+          <span class="pro-ribbon">Most requested</span>
+          <span class="pro-icon"><i class="fas fa-laptop-code"></i></span>
+          <h3>Web app with database</h3>
+          <p>A system with logins and records, such as bookings, stock, fees, members or orders.</p>
+          <ul class="pro-list">
+            <li><i class="fas fa-check"></i> User accounts and roles</li>
+            <li><i class="fas fa-check"></i> A database for your records</li>
+            <li><i class="fas fa-check"></i> Reports you can download</li>
+            <li><i class="fas fa-check"></i> Encrypted nightly backups</li>
+          </ul>
+          <a href="#contact" class="btn btn-primary"><span>Request a quote</span><i class="fas fa-arrow-right"></i></a>
+        </article>
+        <article class="pro-card pro-plan">
+          <span class="pro-icon"><i class="fas fa-puzzle-piece"></i></span>
+          <h3>Custom system</h3>
+          <p>Something bigger or different: integrations, mobile apps, networks or automation.</p>
+          <ul class="pro-list">
+            <li><i class="fas fa-check"></i> Planned with you step by step</li>
+            <li><i class="fas fa-check"></i> Fixed scope and written quote</li>
+            <li><i class="fas fa-check"></i> Staff training included</li>
+            <li><i class="fas fa-check"></i> Ongoing support available</li>
+          </ul>
+          <a href="#contact" class="btn btn-outline"><span>Talk to us</span><i class="fas fa-arrow-right"></i></a>
+        </article>
+      </div>
+      <p class="pro-note"><i class="fas fa-circle-info"></i> Every price is given on a written quote. We never charge anything automatically; you pay by M-Pesa or bank after you receive an invoice.</p>
+    </div>
+  </section>
+
   <!-- ===================== PROJECTS ===================== -->
   <section class="section section-alt" id="projects">
     <div class="section-banner-bg" aria-hidden="true"></div>
@@ -910,7 +1074,7 @@
         <div class="capabilities-cta">
           <a href="#contact" class="btn btn-primary btn-shine">
             <i class="fas fa-rocket"></i>
-            <span>Start a Project</span>
+            <span>Get a Quote</span>
           </a>
         </div>
       </div>
@@ -1210,6 +1374,27 @@
           <button class="dot" data-index="1" aria-label="Testimonial 2"></button>
           <button class="dot" data-index="2" aria-label="Testimonial 3"></button>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== STATUS ===================== -->
+  <section class="section" id="status">
+    <div class="container">
+      <div class="section-head">
+        <span class="section-label"><i class="fas fa-signal"></i> Live Status</span>
+        <h2 class="section-title">Are We <span class="highlight">Online?</span></h2>
+        <p class="section-sub">Real checks, taken from the same monitoring we use for our clients.</p>
+        <div class="title-divider" aria-hidden="true"></div>
+      </div>
+
+      <div class="status-card" id="statusCard" data-state="unknown">
+        <div class="status-top">
+          <span class="status-badge"><span class="status-dot"></span><span id="statusOverall">Checking…</span></span>
+          <span class="status-updated" id="statusUpdated"></span>
+        </div>
+        <ul class="status-list" id="statusList"></ul>
+        <p class="status-empty" id="statusEmpty" hidden>Live status is not available right now. Please check again shortly.</p>
       </div>
     </div>
   </section>
@@ -1736,10 +1921,10 @@
             organizations, startups and individuals.
           </p>
 
-          <div class="footer-status" aria-hidden="true">
+          <a class="footer-status" id="footerStatus" href="#status" data-state="unknown">
             <span class="status-dot"></span>
-            <span class="status-text">All systems operational</span>
-          </div>
+            <span class="status-text">Live status</span>
+          </a>
         </div>
 
         <div class="footer-col">
@@ -1750,6 +1935,8 @@
             <li><a href="#projects">Projects</a></li>
             <li><a href="#faq">FAQ</a></li>
             <li><a href="#track">Track a Request</a></li>
+            <li><a href="/system/portal/login">Client Login</a></li>
+            <li><a href="#status">Live Status</a></li>
             <li><a href="#contact">Contact</a></li>
           </ul>
         </div>
