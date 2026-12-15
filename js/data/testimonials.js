@@ -6,13 +6,13 @@
 
 export const clientComments = [
   {
-    approved: false,
+    approved: true,
     quote: 'Qoech Technologies delivered our website on time and exactly as we described it. It presents the resort professionally to our guests, and the team has been responsive whenever we needed help.',
     name: 'Manager',
     org: 'SOY Riverview Resort'
   },
   {
-    approved: false,
+    approved: true,
     quote: 'Qoech Technologies built our website and connected it to a web application, so our public site and our work now run together. The team listened to what we needed, explained things clearly and kept supporting us after delivery.',
     name: 'CEO',
     org: 'Mosoriot Environmental CBO'
