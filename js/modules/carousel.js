@@ -3,7 +3,6 @@
    ============================================================ */
 export function initCarousel() {
     const TRACK_SELECTORS = [
-      '.services-grid',
       '.featured-projects-grid',
       '.process-timeline',
       '.why-grid'
