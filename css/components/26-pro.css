@@ -138,13 +138,15 @@
    ============================================================ */
 .preloader { transition: opacity .4s ease, visibility .4s ease; }
 .preloader-ring, .preloader-readout { display: none !important; }
-.preloader-ring-wrap { width: 96px; height: 96px; }
-.preloader-q { animation: none; transform: scale(1.7); }
+.preloader-ring-wrap { width: 170px; height: 150px; overflow: visible; border-radius: 0; }
+.preloader-q-wrap { overflow: visible; border-radius: 0; }
+.preloader-q { width: 100%; height: 100%; object-fit: contain; transform: scale(1.2); filter: drop-shadow(0 6px 14px rgba(22, 163, 74, .22)); animation: preLogo .7s cubic-bezier(.22,.8,.3,1) both; }
 .preloader-inner { animation: preFade .5s ease both; }
-.preloader-text { margin-top: 1.25rem; font-size: 1.25rem; letter-spacing: .34em; }
+.preloader-text { margin-top: .75rem; font-size: 1.25rem; letter-spacing: .34em; }
 .preloader-tagline { margin-top: .4rem; font-size: .6875rem; letter-spacing: .4em; }
 .preloader-bar { margin-top: 1.5rem; width: min(180px, 52vw); height: 3px; border-radius: 3px; background: var(--border-dim); overflow: hidden; }
 .preloader-bar span { display: block; height: 100%; width: 0; border-radius: 3px; background: linear-gradient(90deg, var(--primary), var(--gold)); animation: preBar 1.1s cubic-bezier(.22,.8,.3,1) forwards; }
+@keyframes preLogo { from { opacity: 0; transform: scale(1.05); } to { opacity: 1; transform: scale(1.2); } }
 @keyframes preFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes preBar { 0% { width: 0; } 60% { width: 72%; } 100% { width: 94%; } }
 @media (prefers-reduced-motion: reduce) {
