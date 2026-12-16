@@ -31,4 +31,5 @@ export const FOLLOW_MAX = 2000;
 
 // Live status ("Are we online?") — read-only, public, shows only the monitors we choose to publish
 export const STATUS_API = API_ROOT + '/status';
+export const VERIFY_API = API_ROOT + '/verify-number';   // number + printed total, rate-limited
 export const STATUS_TIMEOUT_MS = 60000;             // free hosting can take ~50s to wake

@@ -24,6 +24,7 @@ import { initImageModal }    from './modules/image-modal.js';
 import { initTerminalModal } from './modules/terminal-modal.js';
 import { initScroll }        from './modules/scroll.js';
 import { initStatus }        from './modules/status.js';
+import { initVerify }        from './modules/verify.js';
 import { initCarousel }      from './modules/carousel.js';
 
 initPreloader();
@@ -45,4 +46,5 @@ initImageModal();
 initTerminalModal();
 initScroll();
 initStatus();
+initVerify();
 initCarousel();

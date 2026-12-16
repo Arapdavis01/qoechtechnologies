@@ -71,6 +71,11 @@
       "source": "/login/",
       "destination": "/system/login",
       "permanent": false
+    },
+    {
+      "source": "/verify",
+      "destination": "/#verify",
+      "permanent": false
     }
   ],
   "rewrites": [
