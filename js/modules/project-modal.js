@@ -25,7 +25,7 @@ const projectModal = document.getElementById('projectModal');
 
     // SECURITY: Escape all dynamic content
     projectModalBody.innerHTML = `
-      <img src="${escapeHtml(data.image)}" alt="${escapeHtml(data.title)}" />
+      ${data.image ? `<img src="${escapeHtml(data.image)}" alt="${escapeHtml(data.title)}" />` : ''}
       <h3>${escapeHtml(data.title)}</h3>
       <div class="modal-meta">
         <span class="project-category"><i class="fas fa-tag"></i> ${escapeHtml(data.category)}</span>
