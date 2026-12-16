@@ -10,6 +10,8 @@
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
   // Strip any hash so the browser cannot auto-scroll to a section
+  // Remember a requested tool link (#track, #verify, #status) so the page can open that tab afterwards
+  window.__toolHash = /^#(track|verify|status)$/.test(window.location.hash) ? window.location.hash : '';
   if (window.location.hash) {
     history.replaceState(null, '', window.location.pathname + window.location.search);
   }

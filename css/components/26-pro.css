@@ -235,3 +235,20 @@
 .verify-result dt { color: var(--text-muted); }
 .verify-result dd { margin: 0; font-weight: 600; color: var(--text-heading); overflow-wrap: anywhere; }
 .verify-note { font-size: .875rem; }
+
+/* ---- Track / Check a document / Live status: one section, three tabs ---- */
+.tool-anchor { display: block; height: 0; overflow: hidden; }
+.duo-tabs { display: flex; gap: .35rem; max-width: 44rem; margin: 0 auto 1.25rem; padding: .3rem;
+  background: var(--bg-card); border: 1px solid var(--border-dim); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm, none); }
+.duo-tab { flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  min-height: 44px; padding: .5rem .5rem; border: 0; border-radius: calc(var(--radius-lg) - 4px); background: transparent;
+  color: var(--text-muted); font: inherit; font-weight: 600; font-size: .875rem; line-height: 1.2; text-align: center; cursor: pointer; }
+.duo-tab i { flex: none; }
+.duo-tab.is-active { background: var(--primary); color: #fff; }
+.duo-tab:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.duo-panel[hidden] { display: none; }
+.duo-panel { max-width: 44rem; margin-inline: auto; }
+@media (max-width: 520px) {
+  .duo-tab { flex-direction: column; gap: .2rem; font-size: .75rem; padding: .45rem .25rem; }
+  .duo-tab i { font-size: 1rem; }
+}

@@ -1378,60 +1378,6 @@
     </div>
   </section>
 
-  <!-- ===================== STATUS ===================== -->
-  <section class="section" id="status">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-label"><i class="fas fa-signal"></i> Live Status</span>
-        <h2 class="section-title">Are We <span class="highlight">Online?</span></h2>
-        <p class="section-sub">Real checks, taken from the same monitoring we use for our clients.</p>
-        <div class="title-divider" aria-hidden="true"></div>
-      </div>
-
-      <div class="status-card" id="statusCard" data-state="unknown">
-        <div class="status-top">
-          <span class="status-badge"><span class="status-dot"></span><span id="statusOverall">Checking…</span></span>
-          <span class="status-updated" id="statusUpdated"></span>
-        </div>
-        <ul class="status-list" id="statusList"></ul>
-        <p class="status-empty" id="statusEmpty" hidden>Live status is not available right now. Please check again shortly.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== CHECK A DOCUMENT ===================== -->
-  <section class="section section-alt" id="verify">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-label"><i class="fas fa-file-circle-check"></i> Check a Document</span>
-        <h2 class="section-title">Is Your Invoice or Receipt <span class="highlight">Genuine?</span></h2>
-        <p class="section-sub">Enter the number and the total printed on it. You can also scan the QR code on the document.</p>
-        <div class="title-divider" aria-hidden="true"></div>
-      </div>
-      <div class="verify-box">
-        <form id="verifyForm" class="track-form" novalidate autocomplete="off">
-          <div class="form-group">
-            <label for="verifyNumber"><i class="fas fa-hashtag"></i> Document Number</label>
-            <input type="text" id="verifyNumber" name="number" placeholder="QT/INV/KN/029/0012" maxlength="40"
-                   autocapitalize="characters" autocorrect="off" spellcheck="false" required />
-          </div>
-          <div class="form-group">
-            <label for="verifyAmount"><i class="fas fa-coins"></i> Total Amount (KES)</label>
-            <input type="text" id="verifyAmount" name="amount" placeholder="45,000" maxlength="16" inputmode="decimal" autocomplete="off" required />
-          </div>
-          <div class="form-status" id="verifyStatus" role="status" aria-live="polite"></div>
-          <button type="submit" class="btn btn-primary track-submit" id="verifySubmit"><i class="fas fa-shield-halved"></i> Check Document</button>
-        </form>
-        <div class="verify-result" id="verifyResult" data-state="idle" hidden>
-          <h3 id="verifyTitle"></h3>
-          <p id="verifyIssuer"></p>
-          <dl id="verifyList"></dl>
-          <p class="verify-note" id="verifyNote"></p>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- ===================== FAQ ===================== -->
   <section class="section section-alt" id="faq">
     <div class="section-watermark" aria-hidden="true">09</div>
@@ -1491,20 +1437,25 @@
   <section class="section" id="track">
     <div class="section-watermark" aria-hidden="true">10</div>
     <div class="container">
+      <span class="tool-anchor" id="verify"></span><span class="tool-anchor" id="status"></span>
       <div class="section-head">
         <span class="section-label">
           <span class="label-index">10</span>
           <i class="fas fa-route"></i>
-          Track
+          Track, Verify &amp; Status
         </span>
-        <h2 class="section-title">Follow Up on <span class="highlight">Your Request.</span></h2>
-        <p class="section-sub">
-          Already sent us a request? Enter your reference code and the e-mail
-          address you used to see where it stands, and to message our team.
-        </p>
+        <h2 class="section-title">Follow Up, Verify or <span class="highlight">Check Status.</span></h2>
+        <p class="section-sub">Follow up on a request, check that an invoice or receipt is genuine, or see if our services are online.</p>
         <div class="title-divider" aria-hidden="true"></div>
       </div>
 
+      <div class="duo-tabs" role="tablist" aria-label="Track a request, check a document or see live status">
+        <button type="button" class="duo-tab is-active" role="tab" id="tabTrack" aria-selected="true" aria-controls="panelTrack"><i class="fas fa-route"></i> Track a Request</button>
+        <button type="button" class="duo-tab" role="tab" id="tabVerify" aria-selected="false" aria-controls="panelVerify" tabindex="-1"><i class="fas fa-file-circle-check"></i> Check a Document</button>
+        <button type="button" class="duo-tab" role="tab" id="tabStatus" aria-selected="false" aria-controls="panelStatus" tabindex="-1"><i class="fas fa-signal"></i> Live Status</button>
+      </div>
+
+      <div class="duo-panel" id="panelTrack" role="tabpanel" aria-labelledby="tabTrack">
       <div class="track-card">
 
         <!-- Step 1: look up -->
@@ -1623,6 +1574,42 @@
           <p class="track-live-note" id="trackLive" role="status" aria-live="polite"></p>
         </div>
 
+      </div>
+      </div>
+
+      <div class="duo-panel" id="panelVerify" role="tabpanel" aria-labelledby="tabVerify" hidden>
+      <div class="verify-box">
+        <form id="verifyForm" class="track-form" novalidate autocomplete="off">
+          <div class="form-group">
+            <label for="verifyNumber"><i class="fas fa-hashtag"></i> Document Number</label>
+            <input type="text" id="verifyNumber" name="number" placeholder="QT/INV/KN/029/0012" maxlength="40"
+                   autocapitalize="characters" autocorrect="off" spellcheck="false" required />
+          </div>
+          <div class="form-group">
+            <label for="verifyAmount"><i class="fas fa-coins"></i> Total Amount (KES)</label>
+            <input type="text" id="verifyAmount" name="amount" placeholder="45,000" maxlength="16" inputmode="decimal" autocomplete="off" required />
+          </div>
+          <div class="form-status" id="verifyStatus" role="status" aria-live="polite"></div>
+          <button type="submit" class="btn btn-primary track-submit" id="verifySubmit"><i class="fas fa-shield-halved"></i> Check Document</button>
+        </form>
+        <div class="verify-result" id="verifyResult" data-state="idle" hidden>
+          <h3 id="verifyTitle"></h3>
+          <p id="verifyIssuer"></p>
+          <dl id="verifyList"></dl>
+          <p class="verify-note" id="verifyNote"></p>
+        </div>
+      </div>
+      </div>
+
+      <div class="duo-panel" id="panelStatus" role="tabpanel" aria-labelledby="tabStatus" hidden>
+      <div class="status-card" id="statusCard" data-state="unknown">
+        <div class="status-top">
+          <span class="status-badge"><span class="status-dot"></span><span id="statusOverall">Checking…</span></span>
+          <span class="status-updated" id="statusUpdated"></span>
+        </div>
+        <ul class="status-list" id="statusList"></ul>
+        <p class="status-empty" id="statusEmpty" hidden>Live status is not available right now. Please check again shortly.</p>
+      </div>
       </div>
     </div>
   </section>
