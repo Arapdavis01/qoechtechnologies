@@ -24,10 +24,12 @@ import { initImageModal }    from './modules/image-modal.js';
 import { initTerminalModal } from './modules/terminal-modal.js';
 import { initScroll }        from './modules/scroll.js';
 import { initStatus }        from './modules/status.js';
+import { initNotice }        from './modules/notice.js';
 import { initVerify }        from './modules/verify.js';
 import { initToolTabs }      from './modules/tool-tabs.js';
 import { initCarousel }      from './modules/carousel.js';
 
+initNotice();
 initPreloader();
 initParticles();
 initMenu();

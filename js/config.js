@@ -33,3 +33,6 @@ export const FOLLOW_MAX = 2000;
 export const STATUS_API = API_ROOT + '/status';
 export const VERIFY_API = API_ROOT + '/verify-number';   // number + printed total, rate-limited
 export const STATUS_TIMEOUT_MS = 60000;             // free hosting can take ~50s to wake
+
+// Site notices (banner shown between a start and an end time; managed in Qoech Core)
+export const NOTICE_API = 'https://api.qoechtechnologies.co.ke/api/public/notices?site=website';
