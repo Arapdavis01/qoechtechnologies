@@ -38,7 +38,7 @@ export function initNotice() {
       const row = el('div', `sn sn-${n.kind}`); row.setAttribute('role', n.kind === 'URGENT' ? 'alert' : 'status');
       row.append(el('span', 'sn-ico', ICON[n.kind]));
       const text = el('span', 'sn-text');
-      text.append(el('strong', '', `${n.title}. `), document.createTextNode(`${n.message} `), el('span', 'sn-until', `Until ${until(n.endsAt)} EAT.`));
+      text.append(el('strong', '', `${n.title}. `), document.createTextNode(`${n.message} `), ...(n.showUntil === false ? [] : [el('span', 'sn-until', `Until ${until(n.endsAt)} EAT.`)]));
       if (typeof n.linkUrl === 'string' && n.linkUrl.startsWith('https://')) {
         const a = el('a', '', 'More details'); a.href = n.linkUrl; a.target = '_blank'; a.rel = 'noopener noreferrer';
         text.append(document.createTextNode(' '), a);
